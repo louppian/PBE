@@ -1,0 +1,17 @@
+/cache/
+/ckpt/
+/tmp/
+/.reference-work/
+/third_party/
+/data/*
+!/data/mimic_cxr_study_metadata/
+/data/mimic_cxr_study_metadata/*
+!/data/mimic_cxr_study_metadata/schema.txt
+/results/**
+!/results/**/
+!/results/**/metric.csv
+!/results/**/metric.png
+__pycache__/
+*.pyc
+.env
+.venv/

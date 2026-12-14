@@ -1,0 +1,73 @@
+Minimal study metadata
+
+study_id joins a study's images, report and original labels. subject_id identifies the patient; split retains the official split.
+images contains the image ID, current Parquet storage location and view position. row_group and row_in_group locate the image without scanning the image archive.
+report_raw stores the full original report once. findings and impression are nullable spans into report_raw, using zero-based Unicode character offsets with end exclusive. Read text as report_raw[start:end].
+chexpert and negbio preserve each source label by its original column name: 1, 0, -1, null. A null entire struct denotes a missing source row; a present struct with null fields denotes unmentioned labels.
+evaluation_labels preserves the separate original evaluation table and its native label names.
+
+studies
+subject_id: int64
+study_id: int64
+split: string
+images: list<item: struct<dicom_id: string, parquet_path: string, row_group: int64, row_in_group: int64, vie (... 20 chars omitted)
+  child 0, item: struct<dicom_id: string, parquet_path: string, row_group: int64, row_in_group: int64, view_position: (... 8 chars omitted)
+      child 0, dicom_id: string
+      child 1, parquet_path: string
+      child 2, row_group: int64
+      child 3, row_in_group: int64
+      child 4, view_position: string
+report_raw: string
+findings: struct<start: int64, end: int64>
+  child 0, start: int64
+  child 1, end: int64
+impression: struct<start: int64, end: int64>
+  child 0, start: int64
+  child 1, end: int64
+chexpert: struct<Atelectasis: int8, Cardiomegaly: int8, Consolidation: int8, Edema: int8, Enlarged Cardiomedia (... 191 chars omitted)
+  child 0, Atelectasis: int8
+  child 1, Cardiomegaly: int8
+  child 2, Consolidation: int8
+  child 3, Edema: int8
+  child 4, Enlarged Cardiomediastinum: int8
+  child 5, Fracture: int8
+  child 6, Lung Lesion: int8
+  child 7, Lung Opacity: int8
+  child 8, No Finding: int8
+  child 9, Pleural Effusion: int8
+  child 10, Pleural Other: int8
+  child 11, Pneumonia: int8
+  child 12, Pneumothorax: int8
+  child 13, Support Devices: int8
+negbio: struct<Atelectasis: int8, Cardiomegaly: int8, Consolidation: int8, Edema: int8, Enlarged Cardiomedia (... 191 chars omitted)
+  child 0, Atelectasis: int8
+  child 1, Cardiomegaly: int8
+  child 2, Consolidation: int8
+  child 3, Edema: int8
+  child 4, Enlarged Cardiomediastinum: int8
+  child 5, Fracture: int8
+  child 6, Lung Lesion: int8
+  child 7, Lung Opacity: int8
+  child 8, No Finding: int8
+  child 9, Pleural Effusion: int8
+  child 10, Pleural Other: int8
+  child 11, Pneumonia: int8
+  child 12, Pneumothorax: int8
+  child 13, Support Devices: int8
+
+evaluation_labels
+study_id: int64
+No Finding: int8
+Enlarged Cardiomediastinum: int8
+Cardiomegaly: int8
+Lung Lesion: int8
+Airspace Opacity: int8
+Edema: int8
+Consolidation: int8
+Pneumonia: int8
+Atelectasis: int8
+Pneumothorax: int8
+Pleural Effusion: int8
+Pleural Other: int8
+Fracture: int8
+Support Devices: int8
