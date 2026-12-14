@@ -10,10 +10,11 @@ import imagecodecs
 from PIL import Image
 
 ROOT=Path(__file__).resolve().parents[1]
+DATA_ROOT=Path('D:/Oblique/data/mimic-cxr-jpg-2.1.0-archives')
 CACHE=ROOT/'cache/clear_images_448'
 
 @lru_cache(maxsize=32)
-def parquet(path):return pq.ParquetFile(ROOT/path)
+def parquet(path):return pq.ParquetFile(DATA_ROOT/Path(path).name)
 
 def build_group(task):
     path,group,refs=task;dest=CACHE/Path(path).stem/f'{group:06d}.npy'

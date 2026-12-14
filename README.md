@@ -11,11 +11,10 @@ MIMIC-CXR 영상과 판독문에서 세부 문장 정보와 14개 소견의 상�
 
 ## 로컬 데이터 배치
 
-모든 프로젝트 경로는 스크립트 위치에서 계산한 프로젝트 루트를 기준으로 해석한다.
+원본 영상 폴더는 `code/cache_stage2_images.py` 상단의 `DATA_ROOT`에 선언한다. 환경을 옮기면 이 값만 변경한다. 코드에서는 `DATA_ROOT / 파일명`으로 영상을 읽는다. 캐시·가중치·결과 경로는 프로젝트 루트를 기준으로 해석한다.
 
 ```text
 data/
-  mimic-cxr-jpg-2.1.0-archives/  # p10-jxl.parquet ~ p19-jxl.parquet
   mimic_cxr_study_metadata/
     studies.parquet
     evaluation_labels.parquet
@@ -30,7 +29,7 @@ third_party/
   dinov2/
 ```
 
-`studies.parquet`의 `images[].parquet_path`는 `data/mimic-cxr-jpg-2.1.0-archives/p10-jxl.parquet` 형태의 상대경로다. 데이터 스키마는 `data/mimic_cxr_study_metadata/schema.txt`에 있다. 외부 드라이브의 영상은 위 데이터 디렉터리에 로컬 junction 또는 symbolic link로 연결할 수 있다.
+`DATA_ROOT`에는 `p10-jxl.parquet`부터 `p19-jxl.parquet`까지의 영상 파일이 들어 있다. `studies.parquet`의 `images[].parquet_path`에서 파일명을 읽어 `DATA_ROOT`와 결합한다. 데이터 스키마는 `data/mimic_cxr_study_metadata/schema.txt`에 있다.
 
 원본 영상·판독문·개별 라벨, 임베딩 캐시, 가중치는 로컬에서 준비한다. Git에는 코드, 스키마, 집계 결과를 포함한다.
 
