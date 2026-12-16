@@ -189,7 +189,8 @@ def save_plot(history):
 
 def main():
     assert (IMAGE_CACHE/'complete').exists(),'Build code/cache_stage2_images.py first'
-    if OUT.exists() and any(OUT.iterdir()):raise FileExistsError(OUT)
+    resume=OUT/'last.pt'
+    if OUT.exists() and any(OUT.iterdir()) and not resume.exists():raise FileExistsError(OUT)
     teacher,rows,images,features,key,labels=setup()
     decoder,targets=prepare_report(teacher,rows,features,key)
     model=ImageModel(teacher).cuda()
@@ -197,7 +198,19 @@ def main():
     loaders={s:DataLoader(d,batch_sampler=StudyBatches(d,s=='train'),num_workers=4,collate_fn=collate,pin_memory=True,persistent_workers=True,prefetch_factor=2) for s,d in datasets.items()}
     opt=torch.optim.AdamW([{'params':model.visual.parameters(),'lr':CFG['image_lr']},{'params':model.encode.parameters(),'lr':CFG['projection_lr']}],weight_decay=0)
     OUT.mkdir(exist_ok=True);history=[];best=float('inf');best_epoch=0;print('START',CFG,{s:len(d) for s,d in datasets.items()},flush=True)
-    for epoch in range(1,CFG['epochs']+1):
+    if resume.exists():
+        state=torch.load(resume,map_location='cpu',weights_only=False)
+        assert state['config']==CFG and state['cache_key']==key and state['labels']==labels
+        history,best,best_epoch=state['metrics'],state['best'],state['best_epoch']
+        assert len(history)==history[-1]['epoch']==state['epoch']
+        if len(history)-best_epoch>=CFG['patience']:return
+        model.load_state_dict(state['model'])
+        decoder.load_state_dict(state['report_decoder'])
+        opt.load_state_dict(state['optimizer'])
+        loaders['train'].batch_sampler.epoch=len(history)
+        print('RESUME',state['epoch'],'best_epoch',best_epoch,'valid_total',best,flush=True)
+        del state
+    for epoch in range(len(history)+1,CFG['epochs']+1):
         started=time.monotonic();row=dict(epoch=epoch)
         for split,loader in loaders.items():
             training=split=='train';model.train(training);sums=torch.zeros(3,device='cuda');cm=torch.zeros(14,4,4,device='cuda',dtype=torch.long);labeled_count=0;done=0;last=time.monotonic();timed=None;last_done=0;opt.zero_grad(set_to_none=True);torch.cuda.reset_peak_memory_stats()
