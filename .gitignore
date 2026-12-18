@@ -2,7 +2,10 @@
 /ckpt/
 /tmp/
 /.reference-work/
-/third_party/
+/third_party/**/.git/
+/third_party/CheXbert/weights/
+/third_party/**/*.nbc
+/third_party/**/*.nbi
 /data/*
 !/data/mimic_cxr_study_metadata/
 /data/mimic_cxr_study_metadata/*

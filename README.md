@@ -37,9 +37,9 @@ third_party/
 
 CUDA 지원 PyTorch와 NumPy, pandas, PyArrow, Pillow, imagecodecs, matplotlib가 필요하다. CLEAR와 DINOv2의 의존성은 각 저장소의 설치 안내를 따른다.
 
+`third_party/`에는 CLEAR, DINOv2, CheXbert, chexpertplusplus 소스와 로컬 의존성·NLTK 리소스를 포함한다. 각 프로젝트의 라이선스는 해당 폴더에 있다. CheXbert 가중치(`third_party/CheXbert/weights/`)는 별도로 준비한다. 포함된 설치 의존성 중 바이너리는 로컬 환경용이므로 서버에서는 해당 환경에 맞는 패키지를 설치한다.
+
 ```sh
-git clone https://github.com/peterhan91/CLEAR.git third_party/CLEAR
-git clone https://github.com/facebookresearch/dinov2.git third_party/dinov2
 python code/stage1_best.py
 python code/STAGE2_TEMP.py
 ```
